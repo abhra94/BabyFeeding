@@ -74,6 +74,14 @@ input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--br
 .hero h1{font-size:34px;margin-top:10px}
 .hero p{margin:8px 0 0;max-width:34ch}
 
+.divider-or{
+  display:flex;align-items:center;gap:12px;margin:18px 0 14px;
+  color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.02em;
+}
+.divider-or::before,.divider-or::after{
+  content:'';flex:1;height:1px;background:var(--line);
+}
+
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:6px}
 .top h1{font-size:28px}
 .top .id{font-size:13px;letter-spacing:.02em}
@@ -233,7 +241,6 @@ input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--br
   text-align: center;
 }
 
-/* floating WhatsApp action button */
 .fab-whatsapp{
   position: fixed;
   right: 16px;
@@ -338,6 +345,12 @@ fieldset{border:0;margin:0;padding:0}
       <input id="dob" type="date" required>
       <p class="err" id="loginErr" role="alert"></p>
       <button class="btn primary block" type="submit" style="margin-top:8px">Continue</button>
+
+      <div class="divider-or"><span>or</span></div>
+
+      <button class="btn block" id="loginRestoreBtn" type="button">📂 Restore from a backup file</button>
+      <input id="loginRestoreFile" type="file" accept="application/json,.json" hidden>
+      <p class="err" id="loginRestoreErr" role="alert" style="min-height:0;margin-top:8px;display:none"></p>
     </form>
 
     <div id="createCard" class="card" hidden>
@@ -889,10 +902,42 @@ $('#fsStopBtn').addEventListener('click',stopAutoSave);
   updateFsUI(); updateFsCard();
 })();
 
+/* ---------- shared backup import ---------- */
+function tryImportBackup(d){
+  try{
+    let incoming=[];
+    if(d&&d.babies&&typeof d.babies==='object') incoming=Object.values(d.babies);
+    else if(d&&d.baby) incoming=[d.baby];
+    else return false;
+    incoming=incoming.filter(b=>b&&b.id&&b.dob&&Array.isArray(b.feeds)&&Array.isArray(b.nappies));
+    if(!incoming.length) return false;
+    let firstId=null;
+    incoming.forEach(b=>{
+      const have=db.babies[b.id];
+      if(have){
+        const ids=new Set(have.feeds.map(x=>x.id));b.feeds.forEach(x=>{if(!ids.has(x.id))have.feeds.push(x);});
+        const nids=new Set(have.nappies.map(x=>x.id));b.nappies.forEach(x=>{if(!nids.has(x.id))have.nappies.push(x);});
+        if(Array.isArray(b.weights)){const wids=new Set((have.weights||[]).map(x=>x.id));(b.weights||[]).forEach(x=>{if(!wids.has(x.id))have.weights.push(x);});}
+        if(Array.isArray(b.heights)){const hids=new Set((have.heights||[]).map(x=>x.id));(b.heights||[]).forEach(x=>{if(!hids.has(x.id))have.heights.push(x);});}
+        if(b.milkGoal && (!have.milkGoal || b.milkGoal.enabled)) have.milkGoal=b.milkGoal;
+      }else{
+        db.babies[b.id]=b;
+      }
+      if(!firstId) firstId=b.id;
+    });
+    save();
+    openBaby(firstId);
+    toast('Backup restored');
+    return true;
+  }catch(e){ return false; }
+}
+
 /* ---------- login ---------- */
 $('#dob').max=today();
 $('#loginForm').addEventListener('submit',e=>{
   e.preventDefault();
+  const restoreErr=$('#loginRestoreErr');
+  if(restoreErr){ restoreErr.style.display='none'; restoreErr.textContent=''; }
   const sur=$('#surname').value, dob=$('#dob').value, err=$('#loginErr');
   err.textContent='';
   if(!norm(sur)){err.textContent='Enter your baby’s surname.';$('#surname').focus();return;}
@@ -911,6 +956,29 @@ $('#createBtn').onclick=()=>{
   save();openBaby(pending.id);pending=null;
 };
 
+/* ---------- restore from login ---------- */
+$('#loginRestoreBtn').addEventListener('click',()=>$('#loginRestoreFile').click());
+$('#loginRestoreFile').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  const errEl=$('#loginRestoreErr');
+  if(errEl){ errEl.style.display='none'; errEl.textContent=''; }
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let ok=false;
+    try{
+      const d=JSON.parse(r.result);
+      ok=tryImportBackup(d);
+    }catch(x){ ok=false; }
+    if(!ok && errEl){
+      errEl.textContent='That file doesn’t look like a Little Feeds backup.';
+      errEl.style.display='block';
+    }
+    e.target.value='';
+  };
+  r.readAsText(f);
+});
+
 function openBaby(id){
   baby=db.babies[id];
   if(!baby.sex) baby.sex='boy';
@@ -919,6 +987,8 @@ function openBaby(id){
   if(!baby.milkGoal) baby.milkGoal={enabled:false,target:0};
   historyPage=0;
   db.last=id;save();applyTheme();
+  const restoreErr=$('#loginRestoreErr');
+  if(restoreErr){ restoreErr.style.display='none'; restoreErr.textContent=''; }
   $('#login').hidden=true;$('#tabbar').hidden=false;
   $('#loginForm').reset();$('#loginForm').hidden=false;$('#createCard').hidden=true;
   showTab('home');
@@ -1594,25 +1664,11 @@ $('#importFile').addEventListener('change',e=>{
   r.onload=()=>{
     try{
       const d=JSON.parse(r.result);
-      let incoming=[];
-      if(d&&d.babies&&typeof d.babies==='object') incoming=Object.values(d.babies);
-      else if(d&&d.baby) incoming=[d.baby];
-      else throw 0;
-      incoming=incoming.filter(b=>b&&b.id&&b.dob&&Array.isArray(b.feeds)&&Array.isArray(b.nappies));
-      if(!incoming.length) throw 0;
-      let firstId=null;
-      incoming.forEach(b=>{
-        const have=db.babies[b.id];
-        if(have){
-          const ids=new Set(have.feeds.map(x=>x.id));b.feeds.forEach(x=>{if(!ids.has(x.id))have.feeds.push(x);});
-          const nids=new Set(have.nappies.map(x=>x.id));b.nappies.forEach(x=>{if(!nids.has(x.id))have.nappies.push(x);});
-          if(Array.isArray(b.weights)){const wids=new Set((have.weights||[]).map(x=>x.id));(b.weights||[]).forEach(x=>{if(!wids.has(x.id))have.weights.push(x);});}
-          if(Array.isArray(b.heights)){const hids=new Set((have.heights||[]).map(x=>x.id));(b.heights||[]).forEach(x=>{if(!hids.has(x.id))have.heights.push(x);});}
-          if(b.milkGoal && (!have.milkGoal || b.milkGoal.enabled)) have.milkGoal=b.milkGoal;
-        }else{ db.babies[b.id]=b; }
-        if(!firstId)firstId=b.id;
-      });
-      save();menuSheet.close();openBaby(firstId);toast('Backup restored');
+      if(tryImportBackup(d)){
+        menuSheet.close();
+      }else{
+        toast('That file isn’t a Little Feeds backup.');
+      }
     }catch(x){toast('That file isn’t a Little Feeds backup.');}
     e.target.value='';
   };
