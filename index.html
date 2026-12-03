@@ -210,6 +210,69 @@ input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--br
 .history-pager button:active{transform:translateY(1px)}
 .history-pager span{font-size:13px;color:var(--muted);font-weight:600;text-align:center;flex:1;font-variant-numeric:tabular-nums}
 
+.share-preview {
+  margin-top: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,.10);
+}
+.share-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.share-preview .loading {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 36px;
+  text-align: center;
+}
+
+/* floating WhatsApp action button */
+.fab-whatsapp{
+  position: fixed;
+  right: 16px;
+  bottom: calc(72px + env(safe-area-inset-bottom) + 14px);
+  z-index: 45;
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #25D366 0%, #1FAA57 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 10px rgba(37,211,102,0.35),
+    0 14px 28px rgba(0,0,0,0.20),
+    inset 0 -3px 0 rgba(0,0,0,0.18);
+  transition: transform .12s ease, box-shadow .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fab-whatsapp:active{
+  transform: translateY(2px) scale(.97);
+  box-shadow:
+    0 2px 6px rgba(37,211,102,0.35),
+    0 6px 12px rgba(0,0,0,0.18),
+    inset 0 -1px 0 rgba(0,0,0,0.18);
+}
+.fab-whatsapp:focus-visible{
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.fab-whatsapp svg{ width: 30px; height: 30px; display: block; }
+.fab-whatsapp[hidden]{ display: none !important; }
+
+@media (prefers-reduced-motion:reduce){
+  .fab-whatsapp{transition:none}
+}
+
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;background:var(--surface);color:var(--ink);
   border-radius:24px 24px 0 0;max-height:92dvh;overflow:auto;
   box-shadow:0 -8px 32px rgba(0,0,0,.2)}
@@ -239,7 +302,7 @@ fieldset{border:0;margin:0;padding:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu-list{display:grid;gap:10px;margin-top:16px}
 
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:130;
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:130;
   background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);font-weight:500;
   box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast button{border:0;background:transparent;color:var(--sun);font-weight:700;padding:4px 6px}
@@ -441,6 +504,12 @@ fieldset{border:0;margin:0;padding:0}
   <button class="tabbtn" data-tab="growth" type="button"><span class="tab-ic">📈</span><span>Growth</span></button>
 </nav>
 
+<button class="fab-whatsapp" id="fabWhatsapp" type="button" aria-label="Share today to WhatsApp" hidden>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+  </svg>
+</button>
+
 <dialog id="feedSheet" aria-labelledby="feedTitle">
   <form method="dialog" class="sheet" id="feedForm">
     <div class="sheet-head">
@@ -515,6 +584,21 @@ fieldset{border:0;margin:0;padding:0}
   </div>
 </dialog>
 
+<dialog id="shareSheet" aria-labelledby="shareTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="shareTitle">Share today’s summary</h2>
+      <button class="x" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="share-preview" id="sharePreview"></div>
+    <p class="muted small" id="shareHint" style="margin:12px 0 0"></p>
+    <div class="menu-list">
+      <button class="btn primary block" id="shareNowBtn" type="button" disabled>📤 Share to WhatsApp</button>
+      <button class="btn block" id="shareSaveBtn" type="button" disabled>⬇️ Save image</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>Undo</button></div>
 <div class="chart-tip" id="growthTip" hidden></div>
 
@@ -530,6 +614,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let db=load(), baby=null, pending=null, undoFn=null, toastTimer=null, milkRange='1w';
 let fsHandle=null, fsWriteChain=Promise.resolve(), fsState='off', fsLastSaved=null, fsDismissed=false;
 let growthMeasure='weight';
+let shareBlob=null;
 const HIST_PER_PAGE=10;
 let historyPage=0;
 
@@ -606,7 +691,7 @@ function applyTheme(){
   document.body.classList.toggle('theme-girl', !!baby && baby.sex==='girl');
 }
 
-/* ---------- WHO LMS (0–24 months, WHO 2006) ---------- */
+/* ---------- WHO LMS ---------- */
 const LMS={
   boy:{
     weight:[[0,0.3487,3.3464,0.14602],[1,0.2297,4.4709,0.13395],[2,0.1970,5.5675,0.12385],[3,0.1738,6.3762,0.11727],[4,0.1553,7.0023,0.11316],[5,0.1395,7.5105,0.11080],[6,0.1257,7.9340,0.10958],[7,0.1134,8.2970,0.10902],[8,0.1021,8.6151,0.10882],[9,0.0917,8.9014,0.10881],[10,0.0820,9.1649,0.10891],[11,0.0730,9.4122,0.10906],[12,0.0644,9.6479,0.10925],[13,0.0563,9.8749,0.10949],[14,0.0487,10.0953,0.10976],[15,0.0413,10.3108,0.11007],[16,0.0343,10.5228,0.11041],[17,0.0275,10.7319,0.11079],[18,0.0211,10.9385,0.11119],[19,0.0148,11.1430,0.11164],[20,0.0087,11.3462,0.11211],[21,0.0029,11.5486,0.11261],[22,-0.0028,11.7504,0.11314],[23,-0.0083,11.9514,0.11369],[24,-0.0137,12.1515,0.11426]],
@@ -840,7 +925,7 @@ function openBaby(id){
 }
 function logout(){
   baby=null;db.last=null;save();applyTheme();
-  $('#home').hidden=true;$('#growth').hidden=true;$('#tabbar').hidden=true;$('#login').hidden=false;
+  $('#home').hidden=true;$('#growth').hidden=true;$('#tabbar').hidden=true;$('#fabWhatsapp').hidden=true;$('#login').hidden=false;
 }
 
 /* ---------- tabs ---------- */
@@ -850,6 +935,7 @@ function showTab(name){
   $('#home').hidden=name!=='home';
   $('#growth').hidden=name!=='growth';
   $('#tabbar').hidden=false;
+  $('#fabWhatsapp').hidden=(name!=='home');
   $$('.tabbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   if(name==='home') render();
   if(name==='growth'){ setGrowthDates(); renderGrowth(); }
@@ -1433,9 +1519,9 @@ $('#heightForm').addEventListener('submit',e=>{
 });
 
 /* ---------- feed sheet ---------- */
-const feedSheet=$('#feedSheet'), menuSheet=$('#menuSheet');
+const feedSheet=$('#feedSheet'), menuSheet=$('#menuSheet'), shareSheet=$('#shareSheet');
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-[feedSheet,menuSheet].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
+[feedSheet,menuSheet,shareSheet].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
 const step=()=>unit()==='oz'?0.5:10;
 function ftype(){return $('input[name=ftype]:checked').value;}
 function syncFields(){
@@ -1531,6 +1617,250 @@ $('#importFile').addEventListener('change',e=>{
     e.target.value='';
   };
   r.readAsText(f);
+});
+
+/* ---------- WhatsApp share banner ---------- */
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function buildBannerBlob(){
+  return new Promise(resolve => {
+    if (!baby) { resolve(null); return; }
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const isGirl = baby.sex === 'girl';
+    const babyName = baby.name || (baby.surname + ' baby');
+
+    const todayK = dayKey(Date.now());
+    const todayFeeds = baby.feeds.filter(f => dayKey(f.t) === todayK);
+    const todayNappies = baby.nappies.filter(n => dayKey(n.t) === todayK);
+    const todayMilk = todayFeeds
+      .filter(f => f.amt > 0 && (f.type === 'bottle' || f.type === 'formula'))
+      .reduce((s, f) => s + f.amt, 0);
+
+    const cTop = isGirl ? '#F8D5E4' : '#D6E4F5';
+    const cBot = isGirl ? '#E88BAA' : '#6FA9E8';
+    const cDark = isGirl ? '#C6537A' : '#2E6EB5';
+    const cSoft = isGirl ? '#F7DCE7' : '#D6E4F5';
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, cTop);
+    grad.addColorStop(1, cBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    [[900, 120, 180], [120, 400, 100], [980, 900, 150], [80, 1180, 220]].forEach(([cx, cy, r]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const cardX = 70, cardY = 150, cardW = W - 140, cardH = H - 350;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 60;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, cardX, cardY, cardW, cardH, 64);
+    ctx.fill();
+    ctx.restore();
+
+    const avatarCx = W / 2, avatarCy = cardY + 250, avatarR = 150;
+    ctx.fillStyle = cSoft;
+    ctx.beginPath();
+    ctx.arc(avatarCx, avatarCy, avatarR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('👶', avatarCx, avatarCy + 14);
+
+    ctx.fillStyle = '#1E2B37';
+    ctx.font = 'bold 68px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(babyName, W / 2, cardY + 510);
+
+    ctx.fillStyle = '#5B6B79';
+    ctx.font = '34px "Figtree",system-ui,sans-serif';
+    const dateStr = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+    ctx.fillText(dateStr, W / 2, cardY + 570);
+
+    ctx.strokeStyle = '#E5EDF1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cardX + 80, cardY + 640);
+    ctx.lineTo(cardX + cardW - 80, cardY + 640);
+    ctx.stroke();
+
+    const statsY = cardY + 720;
+    const isOz = unit() === 'oz';
+    const milkValue = isOz
+      ? (Math.round(todayMilk / OZ * 2) / 2)
+      : Math.round(todayMilk);
+    const milkLabel = isOz ? 'oz milk' : 'ml milk';
+    const stats = [
+      { emoji: '🍼', value: String(todayFeeds.length), label: 'Feeds' },
+      { emoji: '💧', value: String(milkValue),         label: milkLabel },
+      { emoji: '💩', value: String(todayNappies.length), label: 'Nappies' }
+    ];
+    const statW = cardW / 3;
+    stats.forEach((s, i) => {
+      const cx = cardX + statW * (i + 0.5);
+
+      ctx.font = '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.emoji, cx, statsY);
+
+      ctx.fillStyle = cDark;
+      ctx.font = 'bold 88px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(s.value, cx, statsY + 130);
+
+      ctx.fillStyle = '#5B6B79';
+      ctx.font = '600 30px "Figtree",system-ui,sans-serif';
+      ctx.fillText(s.label, cx, statsY + 185);
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.font = 'bold 44px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('🍼 Little Feeds', W / 2, H - 90);
+
+    canvas.toBlob(blob => resolve(blob), 'image/png');
+  });
+}
+
+function canShareFiles(file){
+  try {
+    return !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  } catch (e) { return false; }
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+
+function shareFileName(){
+  return 'little-feeds-' + shownId(baby) + '-' + dayKey(Date.now()) + '.png';
+}
+
+async function openShareSheet(){
+  const preview = $('#sharePreview');
+  const hint = $('#shareHint');
+  preview.innerHTML = '<div class="loading">Creating banner…</div>';
+  hint.textContent = '';
+  $('#shareNowBtn').disabled = true;
+  $('#shareSaveBtn').disabled = true;
+  shareBlob = null;
+  shareSheet.showModal();
+
+  try {
+    const blob = await buildBannerBlob();
+    if (!blob) throw new Error('No image generated');
+    shareBlob = blob;
+
+    const url = URL.createObjectURL(blob);
+    preview.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Today’s summary banner';
+    preview.appendChild(img);
+
+    const fname = shareFileName();
+    const file = new File([blob], fname, { type: 'image/png' });
+    if (canShareFiles(file)) {
+      hint.textContent = 'Tapping Share opens your phone’s share sheet. Choose WhatsApp, then pick a contact or group.';
+      $('#shareNowBtn').textContent = '📤 Share to WhatsApp';
+    } else {
+      hint.textContent = 'This browser can’t open the native share sheet. Save the image, then attach it in WhatsApp.';
+      $('#shareNowBtn').textContent = '📤 Open WhatsApp with text';
+    }
+    $('#shareNowBtn').disabled = false;
+    $('#shareSaveBtn').disabled = false;
+  } catch (e) {
+    preview.innerHTML = '<div class="loading">Could not create image.</div>';
+    toast('Could not create image.');
+  }
+}
+
+async function shareBannerNow(){
+  if (!shareBlob || !baby) return;
+  const fname = shareFileName();
+  const file = new File([shareBlob], fname, { type: 'image/png' });
+  const babyName = baby.name || (baby.surname + ' baby');
+
+  const todayK = dayKey(Date.now());
+  const todayFeeds = baby.feeds.filter(f => dayKey(f.t) === todayK);
+  const todayNappies = baby.nappies.filter(n => dayKey(n.t) === todayK);
+  const todayMilk = todayFeeds
+    .filter(f => f.amt > 0 && (f.type === 'bottle' || f.type === 'formula'))
+    .reduce((s, f) => s + f.amt, 0);
+  const milkStr = unit() === 'oz'
+    ? (Math.round(todayMilk / OZ * 2) / 2) + ' oz'
+    : Math.round(todayMilk) + ' ml';
+  const text = `${babyName} today: ${todayFeeds.length} feeds, ${milkStr} milk, ${todayNappies.length} nappies.`;
+
+  if (canShareFiles(file)) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `${babyName}'s day`,
+        text
+      });
+      shareSheet.close();
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  downloadBlob(shareBlob, fname);
+  toast('Image saved');
+  setTimeout(() => {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }, 400);
+}
+
+$('#fabWhatsapp').onclick = async () => {
+  await openShareSheet();
+};
+$('#shareNowBtn').onclick = shareBannerNow;
+$('#shareSaveBtn').onclick = () => {
+  if (!shareBlob) return;
+  downloadBlob(shareBlob, shareFileName());
+  toast('Image saved');
+};
+shareSheet.addEventListener('close', () => {
+  const img = $('#sharePreview img');
+  if (img && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  $('#sharePreview').innerHTML = '';
+  shareBlob = null;
 });
 
 /* ---------- PDF ---------- */
