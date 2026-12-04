@@ -64,7 +64,7 @@ button{cursor:pointer}
 .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 
 label,.lbl{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
-input[type=text],input[type=date],input[type=number],input[type=datetime-local]{
+input[type=text],input[type=date],input[type=number],input[type=time],input[type=datetime-local]{
   width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
 input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
 .err{color:var(--danger);font-size:14px;margin:8px 0 0;min-height:1em}
@@ -105,6 +105,24 @@ input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--br
 .next.due .amt{color:var(--sun)}
 .next p{margin:0}
 
+/* manual override */
+.manual-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.manual-row .lbl2{font-size:14px;font-weight:600;color:var(--muted);margin:0}
+.manual-controls{display:flex;align-items:center;gap:8px}
+.manual-select{min-height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.manual-controls[hidden]{display:none}
+
+/* toggle switch */
+.switch{position:relative;display:inline-block;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--line);border-radius:30px;transition:.2s;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.switch .slider::before{content:'';position:absolute;height:24px;width:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;
+  box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch input:checked+.slider{background:var(--brand)}
+.switch input:checked+.slider::before{transform:translateX(22px)}
+.switch input:focus-visible+.slider{outline:3px solid var(--brand);outline-offset:2px}
+
 .nappy-head{display:flex;justify-content:space-between;align-items:baseline}
 .nappy-head h2{font-size:19px}
 .count{font:700 30px/1 var(--head)}
@@ -117,6 +135,7 @@ input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--br
 .milk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .milk-head h2{font-size:19px}
 .milk-total{font:700 25px/1 var(--head);color:var(--brand);white-space:nowrap}
+.milk-day-note{font-size:12px;color:var(--muted);margin-top:2px}
 .seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
 .seg4 button{min-height:42px;padding:0 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:13px;
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.04)}
@@ -309,6 +328,14 @@ fieldset{border:0;margin:0;padding:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu-list{display:grid;gap:10px;margin-top:16px}
 
+.menu-group{margin-top:18px}
+.menu-group:first-of-type{margin-top:4px}
+.menu-group-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.menu-inline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.menu-inline .txt{flex:1;min-width:0}
+.menu-inline .txt b{display:block;font-size:15px}
+.menu-inline .txt span{font-size:13px;color:var(--muted)}
+
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:130;
   background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);font-weight:500;
   box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -387,6 +414,25 @@ fieldset{border:0;margin:0;padding:0}
         <h2 id="nextTitle">Next feed</h2>
         <div class="amt" id="nextAmt"></div>
         <p class="muted small" id="nextNote"></p>
+        <div class="manual-row">
+          <span class="lbl2">Custom interval</span>
+          <div class="manual-controls">
+            <label class="switch" aria-label="Use custom interval">
+              <input type="checkbox" id="manualToggle">
+              <span class="slider"></span>
+            </label>
+            <select class="manual-select" id="manualSelect" aria-label="Custom interval duration" hidden>
+              <option value="1">1 hr</option>
+              <option value="2">2 hrs</option>
+              <option value="2.5">2.5 hrs</option>
+              <option value="3">3 hrs</option>
+              <option value="3.5">3.5 hrs</option>
+              <option value="4">4 hrs</option>
+              <option value="4.5">4.5 hrs</option>
+              <option value="5">5 hrs</option>
+            </select>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -416,6 +462,7 @@ fieldset{border:0;margin:0;padding:0}
         <h2>Milk volume</h2>
         <div class="milk-total" id="milkTotal">0 ml</div>
       </div>
+      <div class="milk-day-note" id="dayStartNote"></div>
       <div class="muted small" id="milkSub"></div>
       <div class="seg4" id="milkRange" role="group" aria-label="Chart range">
         <button type="button" data-range="1d" aria-pressed="false">1 day</button>
@@ -564,35 +611,50 @@ fieldset{border:0;margin:0;padding:0}
       <h2 id="menuTitle">Menu</h2>
       <button class="x" type="button" data-close aria-label="Close">✕</button>
     </div>
-    <div class="lbl">Amount units</div>
-    <div class="seg">
-      <button class="btn" id="unitMl" type="button">Millilitres</button>
-      <button class="btn" id="unitOz" type="button">Ounces</button>
+
+    <div class="menu-group">
+      <div class="menu-group-label">Preferences</div>
+      <div class="lbl">Amount units</div>
+      <div class="seg">
+        <button class="btn" id="unitMl" type="button">Millilitres</button>
+        <button class="btn" id="unitOz" type="button">Ounces</button>
+      </div>
+
+      <label for="dayStartInput">Day starts at</label>
+      <input id="dayStartInput" type="time" value="00:00">
+      <p class="muted small" style="margin:6px 0 0">All daily totals, the chart and the goal use this start time. Changes apply immediately.</p>
     </div>
 
-    <div class="lbl">Daily milk goal</div>
-    <div class="seg">
-      <button class="btn" id="goalOff" type="button">Off</button>
-      <button class="btn" id="goalOn" type="button">On</button>
-    </div>
-    <div id="goalTargetWrap" hidden>
-      <label for="goalTarget">Target amount (ml)</label>
-      <input id="goalTarget" type="number" inputmode="numeric" min="0" step="10" placeholder="e.g. 900">
+    <div class="menu-group">
+      <div class="menu-group-label">Daily milk goal</div>
+      <div class="seg">
+        <button class="btn" id="goalOff" type="button">Off</button>
+        <button class="btn" id="goalOn" type="button">On</button>
+      </div>
+      <div id="goalTargetWrap" hidden>
+        <label for="goalTarget">Target amount (ml)</label>
+        <input id="goalTarget" type="number" inputmode="numeric" min="0" step="10" placeholder="e.g. 900">
+      </div>
     </div>
 
-    <div class="lbl">Auto-save to file</div>
-    <p class="muted small fs-status" id="fsStatus">Not set up.</p>
-    <button class="btn block" id="fsPickBtn" type="button">Choose save file…</button>
-    <button class="btn block" id="fsReconnectBtn" type="button" hidden style="margin-top:10px">Reconnect file</button>
-    <button class="btn danger block" id="fsStopBtn" type="button" hidden style="margin-top:10px">Stop auto-saving</button>
+    <div class="menu-group">
+      <div class="menu-group-label">Auto-save to file</div>
+      <p class="muted small fs-status" id="fsStatus">Not set up.</p>
+      <button class="btn block" id="fsPickBtn" type="button">Choose save file…</button>
+      <button class="btn block" id="fsReconnectBtn" type="button" hidden style="margin-top:10px">Reconnect file</button>
+      <button class="btn danger block" id="fsStopBtn" type="button" hidden style="margin-top:10px">Stop auto-saving</button>
+    </div>
 
-    <div class="menu-list">
-      <button class="btn block" id="pdfBtn" type="button">📄 Generate PDF report</button>
-      <button class="btn block" id="exportBtn" type="button">Back up data</button>
-      <button class="btn block" id="importBtn" type="button">Restore from backup</button>
-      <input id="importFile" type="file" accept="application/json,.json" hidden>
-      <button class="btn block" id="switchBtn" type="button">Switch baby</button>
-      <button class="btn danger block" id="deleteBtn" type="button">Delete this baby’s data</button>
+    <div class="menu-group">
+      <div class="menu-group-label">Data</div>
+      <div class="menu-list">
+        <button class="btn block" id="pdfBtn" type="button">📄 Generate PDF report</button>
+        <button class="btn block" id="exportBtn" type="button">Back up data</button>
+        <button class="btn block" id="importBtn" type="button">Restore from backup</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <button class="btn block" id="switchBtn" type="button">Switch baby</button>
+        <button class="btn danger block" id="deleteBtn" type="button">Delete this baby’s data</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -653,13 +715,59 @@ const cap=s=>s.trim().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase(
 const toLocalInput=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16);};
 const fmtTime=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const startOfDay=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime();};
-function dayKey(ms){
-  const d=new Date(ms);
+
+/* ---------- day-start helpers ----------
+   All "days" are anchored to baby.dayStart (in minutes since midnight).
+   The logical day for a timestamp is the date of the most recent
+   occurrence of dayStart at or before that timestamp. */
+function dayStartMinutes(){
+  const s=(baby && baby.dayStart)||'00:00';
+  const [h,m]=s.split(':').map(x=>parseInt(x,10));
+  return (isNaN(h)?0:h)*60 + (isNaN(m)?0:m);
+}
+function dayStartMs(baseMs){
+  const d=new Date(baseMs);
+  d.setHours(0,0,0,0);
+  return d.getTime() + dayStartMinutes()*60000;
+}
+/* Returns the key (date string of the day-start that anchors the logical day)
+   for a given timestamp. */
+function logicalDayKey(ms){
+  const offset=dayStartMinutes()*60000;
+  const shifted=ms-offset;
+  const d=new Date(shifted);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+/* Window [start, end) for a logical day identified by its key. */
+function logicalDayWindow(key){
+  const [y,mo,da]=key.split('-').map(x=>parseInt(x,10));
+  const base=new Date(y,mo-1,da,0,0,0,0).getTime();
+  const s=base+dayStartMinutes()*60000;
+  return [s, s+24*3600*1000];
+}
+/* Kept for compatibility with code that wants "the calendar date of the anchor" */
+function dayKey(ms){ return logicalDayKey(ms); }
+function logicalTodayKey(){ return logicalDayKey(Date.now()); }
+function logicalDayWindowForToday(){ return logicalDayWindow(logicalTodayKey()); }
+
+/* Human label for the current logical day, e.g. "Thu 3 Dec (from 06:00)" */
+function logicalTodayLabel(){
+  const [s]=logicalDayWindowForToday();
+  const ds=new Date(s).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+  const st=(baby&&baby.dayStart)||'00:00';
+  return ds+(dayStartMinutes()>0?' · since '+st:'');
+}
+
 function dayLabel(ms){
-  const diff=Math.round((startOfDay(Date.now())-startOfDay(ms))/864e5);
-  if(diff===0)return 'Today'; if(diff===1)return 'Yesterday';
+  const k=logicalDayKey(ms);
+  const tKey=logicalTodayKey();
+  if(k===tKey) return 'Today';
+  const [ty,tm,td]=tKey.split('-').map(x=>parseInt(x,10));
+  const t0=new Date(ty,tm-1,td,0,0,0,0).getTime();
+  const [y,m,d]=k.split('-').map(x=>parseInt(x,10));
+  const k0=new Date(y,m-1,d,0,0,0,0).getTime();
+  const diff=Math.round((t0-k0)/864e5);
+  if(diff===1)return 'Yesterday';
   return new Date(ms).toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'});
 }
 function dur(ms){
@@ -678,6 +786,18 @@ function ageText(dob){
   if(now.getDate()<d.getDate())m--;
   if(m<24)return m+' months old';
   const y=Math.floor(m/12);return y+' years old';
+}
+function bannerAgeText(dob){
+  const d=new Date(dob+'T00:00');
+  const days=Math.floor((Date.now()-d)/864e5);
+  if(days<0) return 'Due soon';
+  if(days<14) return days+(days===1?' day old':' days old');
+  const weeks=Math.floor(days/7);
+  const months=Math.floor(days/30.4375);
+  if(months<1) return weeks+' week'+(weeks===1?'':'s')+' old';
+  if(months<24) return weeks+' week'+(weeks===1?'':'s')+' · '+months+' month'+(months===1?'':'s')+' old';
+  const years=Math.floor(months/12);
+  return years+' year'+(years===1?'':'s')+' old';
 }
 const unit=()=>baby.unit||'ml';
 function fmtAmt(ml){
@@ -920,6 +1040,8 @@ function tryImportBackup(d){
         if(Array.isArray(b.weights)){const wids=new Set((have.weights||[]).map(x=>x.id));(b.weights||[]).forEach(x=>{if(!wids.has(x.id))have.weights.push(x);});}
         if(Array.isArray(b.heights)){const hids=new Set((have.heights||[]).map(x=>x.id));(b.heights||[]).forEach(x=>{if(!hids.has(x.id))have.heights.push(x);});}
         if(b.milkGoal && (!have.milkGoal || b.milkGoal.enabled)) have.milkGoal=b.milkGoal;
+        if(typeof b.dayStart==='string') have.dayStart=b.dayStart;
+        if(b.manualInterval) have.manualInterval=b.manualInterval;
       }else{
         db.babies[b.id]=b;
       }
@@ -952,7 +1074,7 @@ $('#loginForm').addEventListener('submit',e=>{
 $('#createBack').onclick=()=>{$('#createCard').hidden=true;$('#loginForm').hidden=false;};
 $('#createBtn').onclick=()=>{
   if(!pending)return;
-  db.babies[pending.id]={id:pending.id,surname:pending.surname,dob:pending.dob,name:cap($('#babyName').value||''),unit:'ml',sex:'boy',feeds:[],nappies:[],weights:[],heights:[],milkGoal:{enabled:false,target:0},created:Date.now()};
+  db.babies[pending.id]={id:pending.id,surname:pending.surname,dob:pending.dob,name:cap($('#babyName').value||''),unit:'ml',sex:'boy',feeds:[],nappies:[],weights:[],heights:[],milkGoal:{enabled:false,target:0},dayStart:'00:00',manualInterval:{enabled:false,hours:2.5},created:Date.now()};
   save();openBaby(pending.id);pending=null;
 };
 
@@ -985,6 +1107,8 @@ function openBaby(id){
   if(!Array.isArray(baby.weights)) baby.weights=[];
   if(!Array.isArray(baby.heights)) baby.heights=[];
   if(!baby.milkGoal) baby.milkGoal={enabled:false,target:0};
+  if(typeof baby.dayStart!=='string' || !/^\d{2}:\d{2}$/.test(baby.dayStart)) baby.dayStart='00:00';
+  if(!baby.manualInterval) baby.manualInterval={enabled:false,hours:2.5};
   historyPage=0;
   db.last=id;save();applyTheme();
   const restoreErr=$('#loginRestoreErr');
@@ -1050,6 +1174,39 @@ function estimateAvgFeed(){
   return Math.round(avg/5)*5;
 }
 
+/* ---------- merged feed sessions for a logical day ---------- */
+function mergedFeedsForLogicalDay(key){
+  const [s,e]=logicalDayWindow(key);
+  const inDay=(baby.feeds||[]).filter(f=>f.t>=s && f.t<e);
+  const sorted=[...inDay].sort((a,b)=>a.t-b.t);
+  const merged=[];
+  for(const f of sorted){
+    const prev=merged[merged.length-1];
+    if(prev && Math.abs(f.t-prev.t)<60000){
+      if(f.amt>0) prev.amt=(prev.amt||0)+f.amt;
+      if(f.mins>0) prev.mins=(prev.mins||0)+f.mins;
+      prev.t=Math.max(prev.t,f.t);
+      if(!prev.types.includes(f.type)) prev.types.push(f.type);
+    }else{
+      merged.push({t:f.t, amt:f.amt||0, mins:f.mins||0, types:[f.type]});
+    }
+  }
+  return merged;
+}
+function computeTodayStats(){
+  const key=logicalTodayKey();
+  const [s,e]=logicalDayWindow(key);
+  const todayNappies=(baby.nappies||[]).filter(n=>n.t>=s && n.t<e);
+  const mergedToday=mergedFeedsForLogicalDay(key);
+  const milkTotal=mergedToday.reduce((acc,f)=>acc+(f.amt||0),0);
+  return {
+    feedCount: mergedToday.length,
+    milk: milkTotal,
+    nappies: todayNappies.length,
+    last3: mergedToday.slice(-3).reverse()
+  };
+}
+
 /* ---------- home render ---------- */
 function render(){
   if(!baby)return;
@@ -1057,38 +1214,64 @@ function render(){
   $('#babyTitle').textContent=baby.name?baby.name:baby.surname+' baby';
   $('#babyAge').textContent=(baby.name?baby.surname+' · ':'')+ageText(baby.dob);
   $('#babyId').textContent='Baby ID '+shownId(baby);
-  renderNext();renderNappies();renderMilk();renderGoal();renderHistory();updateFsUI();updateFsCard();
+  $('#dayStartNote').textContent = dayStartMinutes()>0
+    ? 'Logical day starts at '+(baby.dayStart||'00:00')+' · showing '+logicalTodayLabel()
+    : '';
+  renderNext();renderNappies();renderMilk();renderGoal();renderHistory();
+  syncManualUI();updateFsUI();updateFsCard();
 }
 function renderNext(){
   const s=suggest(), card=$('#nextCard'), bar=$('#bar');
+  const manual=baby.manualInterval||{enabled:false,hours:2.5};
+  const manualOn=!!manual.enabled;
+
+  // If manual interval is ON, use its duration as the "interval" for the ring,
+  // and base the "next feed" on the last feed + chosen hours.
+  let interval = s.interval;
+  let next = s.next;
+  let source = 'suggestion';
+  if(manualOn && s.last){
+    interval = manual.hours*3600*1000;
+    next = s.last.t + interval;
+    source = 'manual';
+  }
+
   card.classList.remove('due');
   if(!s.last){
     $('#ringMain').textContent='–';$('#ringSub').textContent='no feeds yet';
     bar.style.strokeDashoffset=C;
     $('#nextTitle').textContent='Next feed';$('#nextAmt').textContent='';
-    $('#nextNote').textContent='Log your first feed to get started. Suggestions begin after 3 feeds.';return;
+    $('#nextNote').textContent=manualOn
+      ? 'Custom interval is on ('+manual.hours+' h). Log a feed to see the next time.'
+      : 'Log your first feed to get started. Suggestions begin after 3 feeds.';
+    return;
   }
-  if(s.n<3){
+  if(!manualOn && s.n<3){
     $('#ringMain').textContent=dur(Date.now()-s.last.t);$('#ringSub').textContent='since last feed';
     bar.style.strokeDashoffset=C;
     $('#nextTitle').textContent='Learning your routine';$('#nextAmt').textContent='';
-    $('#nextNote').textContent='Log '+(3-s.n)+' more feed'+(3-s.n===1?'':'s')+' to see a suggested time and amount.';return;
+    $('#nextNote').textContent='Log '+(3-s.n)+' more feed'+(3-s.n===1?'':'s')+' to see a suggested time and amount. Turn on Custom interval to use a fixed window.';
+    return;
   }
-  const now=Date.now(), diff=s.next-now, p=Math.min(1,Math.max(0,(now-s.last.t)/s.interval));
+  const now=Date.now(), diff=next-now, p=Math.min(1,Math.max(0,(now-s.last.t)/interval));
   bar.style.strokeDashoffset=C*(1-p);
   if(diff>60000){$('#ringMain').textContent=dur(diff);$('#ringSub').textContent='until next feed';}
   else if(diff>-60000){$('#ringMain').textContent='Now';$('#ringSub').textContent='feed is due';card.classList.add('due');}
   else{$('#ringMain').textContent=dur(diff);$('#ringSub').textContent='past the usual time';card.classList.add('due');}
-  $('#nextTitle').textContent='Next feed around '+fmtTime(s.next);
+  $('#nextTitle').textContent='Next feed around '+fmtTime(next);
   let amt='';
   if(s.amt)amt='About '+fmtAmt(s.amt);
   else if(s.mins)amt='About '+s.mins+' min';
   $('#nextAmt').textContent=amt;
-  $('#nextNote').textContent='Usually every '+dur(s.interval)+'. Based on your last '+s.n+' feed session'+(s.n===1?'':'s')+'.';
+  if(source==='manual'){
+    $('#nextNote').textContent='Custom interval of '+manual.hours+' h from the last feed at '+fmtTime(s.last.t)+'.';
+  }else{
+    $('#nextNote').textContent='Usually every '+dur(s.interval)+'. Based on your last '+s.n+' feed session'+(s.n===1?'':'s')+'.';
+  }
 }
 function renderNappies(){
-  const t0=startOfDay(Date.now());
-  const td=baby.nappies.filter(n=>n.t>=t0);
+  const [s,e]=logicalDayWindowForToday();
+  const td=baby.nappies.filter(n=>n.t>=s && n.t<e);
   $('#nappyTotal').textContent=td.length;
   ['wet','dirty','both'].forEach(k=>{
     $('#c'+k[0].toUpperCase()+k.slice(1)).textContent=td.filter(n=>n.kind===k).length;
@@ -1100,48 +1283,57 @@ function renderMilk(){
   if(!baby)return;
   const chart=$('#milkChart'), labels=$('#milkLabels'), note=$('#milkNote'), sub=$('#milkSub');
   $$('#milkRange button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===milkRange)));
-  const todayK=dayKey(Date.now());
+  const todayK=logicalTodayKey();
   let bars=[];
   if(milkRange==='1d'){
+    // 24 hourly buckets within the logical day [start, start+24h)
+    const [ds]=logicalDayWindow(todayK);
     const exp=new Array(24).fill(0);
     const form=new Array(24).fill(0);
     baby.feeds.forEach(f=>{
-      if(f.amt>0 && dayKey(f.t)===todayK){
-        const h=new Date(f.t).getHours();
-        if(f.type==='bottle') exp[h]+=f.amt;
-        else if(f.type==='formula') form[h]+=f.amt;
+      if(f.amt>0 && logicalDayKey(f.t)===todayK){
+        // hour index relative to day start (wrap into 0..23)
+        const diffH=Math.floor((f.t-ds)/3600000);
+        const idx=((diffH%24)+24)%24;
+        if(f.type==='bottle') exp[idx]+=f.amt;
+        else if(f.type==='formula') form[idx]+=f.amt;
       }
     });
-    bars=exp.map((e,h)=>({label:h%3===0?String(h).padStart(2,'0'):'',exp:e,form:form[h],tip:String(h).padStart(2,'0')+':00'}));
+    bars=exp.map((e,h)=>{
+      const clockHour=(Math.floor(dayStartMinutes()/60)+h)%24;
+      const label=h%3===0?String(clockHour).padStart(2,'0'):'';
+      return {label, exp:e, form:form[h], tip:String(clockHour).padStart(2,'0')+':00'};
+    });
   }else{
     const n={'3d':3,'1w':7,'1m':30}[milkRange]||7;
     for(let i=n-1;i>=0;i--){
       const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
-      const k=dayKey(d.getTime());
-      let e=0, f=0;
+      const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const [s,e]=logicalDayWindow(key);
+      let ex=0, fo=0;
       baby.feeds.forEach(feed=>{
-        if(feed.amt>0 && dayKey(feed.t)===k){
-          if(feed.type==='bottle') e+=feed.amt;
-          else if(feed.type==='formula') f+=feed.amt;
+        if(feed.amt>0 && feed.t>=s && feed.t<e){
+          if(feed.type==='bottle') ex+=feed.amt;
+          else if(feed.type==='formula') fo+=feed.amt;
         }
       });
       let label='';
       if(n<=7) label=d.toLocaleDateString([],{weekday:'short'});
       else if(i%5===0||i===n-1) label=String(d.getDate());
-      bars.push({label,exp:e,form:f,tip:d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})});
+      bars.push({label,exp:ex,form:fo,tip:d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})});
     }
   }
-  const totalExp=bars.reduce((s,b)=>s+b.exp,0);
-  const totalForm=bars.reduce((s,b)=>s+b.form,0);
+  const totalExp=bars.reduce((a,b)=>a+b.exp,0);
+  const totalForm=bars.reduce((a,b)=>a+b.form,0);
   const total=totalExp+totalForm;
   $('#milkTotal').textContent=fmtAmt(total);
   $('#milkExpTotal').textContent=fmtAmt(totalExp);
   $('#milkFormTotal').textContent=fmtAmt(totalForm);
   if(milkRange==='1d'){
-    const nFeeds=baby.feeds.filter(f=>f.amt>0&&dayKey(f.t)===todayK).length;
-    sub.textContent=nFeeds?(nFeeds+' bottle feed'+(nFeeds===1?'':'s')+' today'):'No bottle feeds logged today';
+    const nFeeds=mergedFeedsForLogicalDay(todayK).filter(f=>f.amt>0).length;
+    sub.textContent=nFeeds?(nFeeds+' feed session'+(nFeeds===1?'':'s')+' today'):'No feeds logged in this logical day';
   }else{
-    sub.textContent=total?('Average '+fmtAmt(total/bars.length)+' per day'):'No bottle feeds in this period';
+    sub.textContent=total?('Average '+fmtAmt(total/bars.length)+' per logical day'):'No bottle feeds in this period';
   }
   note.textContent='Stacked bars: expressed milk (teal) and formula (amber). Breast feeds are logged in minutes.';
   if(!total){
@@ -1185,10 +1377,10 @@ function renderGoal(){
   }
   const target=baby.milkGoal.target;
   card.hidden=false;
-  const todayK=dayKey(Date.now());
+  const [s,e]=logicalDayWindowForToday();
   let drunk=0;
   baby.feeds.forEach(f=>{
-    if(f.amt>0 && (f.type==='bottle'||f.type==='formula') && dayKey(f.t)===todayK) drunk+=f.amt;
+    if(f.amt>0 && (f.type==='bottle'||f.type==='formula') && f.t>=s && f.t<e) drunk+=f.amt;
   });
   const pct=(drunk/target)*100;
   const pctShown=Math.min(100,pct);
@@ -1251,6 +1443,42 @@ $('#goalTarget').addEventListener('change',()=>{
   if(!baby.milkGoal) baby.milkGoal={enabled:true,target:0};
   baby.milkGoal.target=(v>0)?v:0;
   save();renderGoal();
+});
+
+/* ---------- day-start UI ---------- */
+function syncDayStartUI(){
+  const v=(baby&&baby.dayStart)||'00:00';
+  $('#dayStartInput').value=v;
+}
+$('#dayStartInput').addEventListener('change',()=>{
+  const v=$('#dayStartInput').value;
+  if(!/^\d{2}:\d{2}$/.test(v)) return;
+  baby.dayStart=v;
+  save();
+  // Everything is anchored to the new day start, so re-render all views
+  render();
+  if(!$('#growth').hidden) renderGrowth();
+  toast('Day starts at '+v);
+});
+
+/* ---------- manual interval UI ---------- */
+function syncManualUI(){
+  if(!baby) return;
+  if(!baby.manualInterval) baby.manualInterval={enabled:false,hours:2.5};
+  const mi=baby.manualInterval;
+  $('#manualToggle').checked=!!mi.enabled;
+  $('#manualSelect').hidden=!mi.enabled;
+  $('#manualSelect').value=String(mi.hours);
+}
+$('#manualToggle').addEventListener('change',()=>{
+  if(!baby.manualInterval) baby.manualInterval={enabled:false,hours:2.5};
+  baby.manualInterval.enabled=$('#manualToggle').checked;
+  save();syncManualUI();renderNext();
+});
+$('#manualSelect').addEventListener('change',()=>{
+  if(!baby.manualInterval) baby.manualInterval={enabled:true,hours:2.5};
+  baby.manualInterval.hours=parseFloat($('#manualSelect').value)||2.5;
+  save();renderNext();
 });
 
 /* ---------- history with pagination ---------- */
@@ -1640,7 +1868,7 @@ function syncUnits(){
   $('#unitMl').setAttribute('aria-pressed',unit()==='ml');
   $('#unitOz').setAttribute('aria-pressed',unit()==='oz');
 }
-function openMenu(){syncUnits();syncGoalUI();updateFsUI();menuSheet.showModal();}
+function openMenu(){syncUnits();syncGoalUI();syncDayStartUI();updateFsUI();menuSheet.showModal();}
 $('#menuBtn').onclick=openMenu;
 $('#menuBtnG').onclick=openMenu;
 $('#unitMl').onclick=()=>{baby.unit='ml';save();syncUnits();render();};
@@ -1690,6 +1918,24 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.closePath();
 }
 
+function feedSessionIcon(s){
+  const hasBottle = s.types.includes('bottle') || s.types.includes('formula');
+  const hasBreast = s.types.includes('breast');
+  if (hasBottle) return '🍼';
+  if (hasBreast) return '🤱';
+  if (s.types.includes('solids')) return '🥄';
+  return '✨';
+}
+function feedSessionAmount(s, isOz){
+  const bits = [];
+  if (s.amt > 0) bits.push(isOz ? (Math.round(s.amt / OZ * 2) / 2) + ' oz' : Math.round(s.amt) + ' ml');
+  if (s.mins > 0) bits.push(s.mins + ' min');
+  if (bits.length) return bits.join(' · ');
+  if (s.types.includes('solids')) return 'Solids';
+  if (s.types.includes('other')) return 'Other';
+  return '—';
+}
+
 function buildBannerBlob(){
   return new Promise(resolve => {
     if (!baby) { resolve(null); return; }
@@ -1700,13 +1946,10 @@ function buildBannerBlob(){
     const ctx = canvas.getContext('2d');
     const isGirl = baby.sex === 'girl';
     const babyName = baby.name || (baby.surname + ' baby');
+    const ageLine = bannerAgeText(baby.dob);
+    const isOz = unit() === 'oz';
 
-    const todayK = dayKey(Date.now());
-    const todayFeeds = baby.feeds.filter(f => dayKey(f.t) === todayK);
-    const todayNappies = baby.nappies.filter(n => dayKey(n.t) === todayK);
-    const todayMilk = todayFeeds
-      .filter(f => f.amt > 0 && (f.type === 'bottle' || f.type === 'formula'))
-      .reduce((s, f) => s + f.amt, 0);
+    const stats = computeTodayStats();
 
     const cTop = isGirl ? '#F8D5E4' : '#D6E4F5';
     const cBot = isGirl ? '#E88BAA' : '#6FA9E8';
@@ -1726,7 +1969,7 @@ function buildBannerBlob(){
       ctx.fill();
     });
 
-    const cardX = 70, cardY = 150, cardW = W - 140, cardH = H - 350;
+    const cardX = 70, cardY = 130, cardW = W - 140, cardH = 1100;
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.18)';
     ctx.shadowBlur = 60;
@@ -1736,64 +1979,104 @@ function buildBannerBlob(){
     ctx.fill();
     ctx.restore();
 
-    const avatarCx = W / 2, avatarCy = cardY + 250, avatarR = 150;
+    const avatarCx = W / 2, avatarCy = cardY + 190, avatarR = 130;
     ctx.fillStyle = cSoft;
     ctx.beginPath();
     ctx.arc(avatarCx, avatarCy, avatarR, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.font = '170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('👶', avatarCx, avatarCy + 14);
+    ctx.fillText('👶', avatarCx, avatarCy + 12);
 
     ctx.fillStyle = '#1E2B37';
-    ctx.font = 'bold 68px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+    ctx.font = 'bold 64px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(babyName, W / 2, cardY + 510);
+    ctx.fillText(babyName, W / 2, cardY + 370);
+
+    ctx.fillStyle = cDark;
+    ctx.font = '600 30px "Figtree",system-ui,sans-serif';
+    ctx.fillText(ageLine, W / 2, cardY + 425);
 
     ctx.fillStyle = '#5B6B79';
-    ctx.font = '34px "Figtree",system-ui,sans-serif';
+    ctx.font = '28px "Figtree",system-ui,sans-serif';
     const dateStr = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
-    ctx.fillText(dateStr, W / 2, cardY + 570);
+    ctx.fillText(dateStr, W / 2, cardY + 475);
 
     ctx.strokeStyle = '#E5EDF1';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cardX + 80, cardY + 640);
-    ctx.lineTo(cardX + cardW - 80, cardY + 640);
+    ctx.moveTo(cardX + 80, cardY + 515);
+    ctx.lineTo(cardX + cardW - 80, cardY + 515);
     ctx.stroke();
 
-    const statsY = cardY + 720;
-    const isOz = unit() === 'oz';
-    const milkValue = isOz
-      ? (Math.round(todayMilk / OZ * 2) / 2)
-      : Math.round(todayMilk);
+    const statsY = cardY + 580;
+    const milkValue = isOz ? (Math.round(stats.milk / OZ * 2) / 2) : Math.round(stats.milk);
     const milkLabel = isOz ? 'oz milk' : 'ml milk';
-    const stats = [
-      { emoji: '🍼', value: String(todayFeeds.length), label: 'Feeds' },
-      { emoji: '💧', value: String(milkValue),         label: milkLabel },
-      { emoji: '💩', value: String(todayNappies.length), label: 'Nappies' }
+    const statItems = [
+      { emoji: '🍼', value: String(stats.feedCount), label: 'Feeds' },
+      { emoji: '💧', value: String(milkValue), label: milkLabel },
+      { emoji: '💩', value: String(stats.nappies), label: 'Nappies' }
     ];
     const statW = cardW / 3;
-    stats.forEach((s, i) => {
+    statItems.forEach((s, i) => {
       const cx = cardX + statW * (i + 0.5);
-
-      ctx.font = '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(s.emoji, cx, statsY);
 
       ctx.fillStyle = cDark;
-      ctx.font = 'bold 88px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+      ctx.font = 'bold 80px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(s.value, cx, statsY + 130);
+      ctx.fillText(s.value, cx, statsY + 110);
 
       ctx.fillStyle = '#5B6B79';
-      ctx.font = '600 30px "Figtree",system-ui,sans-serif';
-      ctx.fillText(s.label, cx, statsY + 185);
+      ctx.font = '600 28px "Figtree",system-ui,sans-serif';
+      ctx.fillText(s.label, cx, statsY + 160);
     });
+
+    ctx.strokeStyle = '#E5EDF1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cardX + 80, cardY + 795);
+    ctx.lineTo(cardX + cardW - 80, cardY + 795);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1E2B37';
+    ctx.font = 'bold 30px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Last feeds today', cardX + 100, cardY + 855);
+
+    if (stats.last3.length === 0) {
+      ctx.fillStyle = '#9DAFBB';
+      ctx.font = '28px "Figtree",system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('No feeds logged yet today', W / 2, cardY + 915);
+    } else {
+      stats.last3.forEach((s, i) => {
+        const rowY = cardY + 910 + i * 55;
+
+        ctx.fillStyle = '#5B6B79';
+        ctx.font = '600 28px "Figtree",system-ui,sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtTime(s.t), cardX + 100, rowY);
+
+        ctx.font = '30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(feedSessionIcon(s), cardX + 320, rowY);
+
+        ctx.fillStyle = cDark;
+        ctx.font = 'bold 30px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(feedSessionAmount(s, isOz), cardX + cardW - 100, rowY);
+      });
+    }
 
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = 'bold 44px "Bricolage Grotesque","Avenir Next",system-ui,sans-serif';
@@ -1823,7 +2106,7 @@ function downloadBlob(blob, filename){
 }
 
 function shareFileName(){
-  return 'little-feeds-' + shownId(baby) + '-' + dayKey(Date.now()) + '.png';
+  return 'little-feeds-' + shownId(baby) + '-' + logicalTodayKey() + '.png';
 }
 
 async function openShareSheet(){
@@ -1870,17 +2153,11 @@ async function shareBannerNow(){
   const fname = shareFileName();
   const file = new File([shareBlob], fname, { type: 'image/png' });
   const babyName = baby.name || (baby.surname + ' baby');
-
-  const todayK = dayKey(Date.now());
-  const todayFeeds = baby.feeds.filter(f => dayKey(f.t) === todayK);
-  const todayNappies = baby.nappies.filter(n => dayKey(n.t) === todayK);
-  const todayMilk = todayFeeds
-    .filter(f => f.amt > 0 && (f.type === 'bottle' || f.type === 'formula'))
-    .reduce((s, f) => s + f.amt, 0);
+  const stats = computeTodayStats();
   const milkStr = unit() === 'oz'
-    ? (Math.round(todayMilk / OZ * 2) / 2) + ' oz'
-    : Math.round(todayMilk) + ' ml';
-  const text = `${babyName} today: ${todayFeeds.length} feeds, ${milkStr} milk, ${todayNappies.length} nappies.`;
+    ? (Math.round(stats.milk / OZ * 2) / 2) + ' oz'
+    : Math.round(stats.milk) + ' ml';
+  const text = `${babyName} today: ${stats.feedCount} feeds, ${milkStr} milk, ${stats.nappies} nappies.`;
 
   if (canShareFiles(file)) {
     try {
@@ -1969,12 +2246,17 @@ async function generatePDF(){
   doc.setTextColor(91,107,121);
   const dobFmt=new Date(baby.dob+'T00:00').toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});
   doc.text('Born '+dobFmt+' · '+ageText(baby.dob), M, y); y+=5;
-  doc.text('Baby ID '+shownId(baby)+' · Report generated '+new Date().toLocaleString(), M, y); y+=8;
+  doc.text('Baby ID '+shownId(baby)+' · Report generated '+new Date().toLocaleString(), M, y); y+=5;
+  if(dayStartMinutes()>0){
+    doc.text('Logical day starts at '+(baby.dayStart||'00:00'), M, y); y+=5;
+  }
+  y+=3;
 
   y=pdfSection(doc,'Summary',y,M,brandRGB);
-  const todayK=dayKey(Date.now());
-  const todayFeeds=baby.feeds.filter(f=>dayKey(f.t)===todayK);
-  const todayNappies=baby.nappies.filter(n=>dayKey(n.t)===todayK);
+  const todayKey=logicalTodayKey();
+  const [ds,de]=logicalDayWindow(todayKey);
+  const todayFeeds=baby.feeds.filter(f=>f.t>=ds && f.t<de);
+  const todayNappies=baby.nappies.filter(n=>n.t>=ds && n.t<de);
   const todayExp=todayFeeds.filter(f=>f.type==='bottle').reduce((s,f)=>s+f.amt,0);
   const todayForm=todayFeeds.filter(f=>f.type==='formula').reduce((s,f)=>s+f.amt,0);
   const todayMilk=todayExp+todayForm;
@@ -2143,7 +2425,7 @@ async function generatePDF(){
   const dis=doc.splitTextToSize('Suggestions in the app are a guide only. Follow your health visitor\'s or doctor\'s advice and feed on demand if your baby shows hunger cues. WHO 2006 Child Growth Standards are used for centile reference. A single measurement is less meaningful than the trend over time.', W-2*M);
   doc.text(dis, M, y);
 
-  const fname='little-feeds-report-'+shownId(baby)+'-'+dayKey(Date.now())+'.pdf';
+  const fname='little-feeds-report-'+shownId(baby)+'-'+logicalTodayKey()+'.pdf';
   doc.save(fname);
   toast('PDF report generated');
 }
